@@ -12,6 +12,7 @@
 import { createReadStream, createWriteStream, promises as fsp } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 export const name = '@dsh-local/dsh-custom-look'
 
@@ -254,6 +255,7 @@ export function apply(ctx) {
 
   const stateFile = statePath()
   const uploadDir = wallpaperDir()
+  const assetDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'assets')
   let state = { ...DEFAULT_STATE }
   let readyPromise = null
   let writeChain = Promise.resolve()
@@ -443,6 +445,39 @@ export function apply(ctx) {
     stream.pipe(res)
   }
 
+  // 服务插件内置静态资源（如开机动画立绘 assets/boot-hero.png）
+  async function handleAsset(req, res) {
+    const url = new URL(req.url ?? '/', 'http://127.0.0.1')
+    const raw = url.searchParams.get('f') || ''
+    const name = path.basename(raw)
+    if (name === '' || name !== raw) {
+      sendText(res, 400, 'bad-request')
+      return
+    }
+    const file = path.join(assetDir, name)
+    let info
+    try {
+      info = await fsp.stat(file)
+      if (!info.isFile()) throw new Error('not-file')
+    } catch {
+      sendText(res, 404, 'not-found')
+      return
+    }
+    const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream'
+    res.writeHead(200, {
+      'content-type': type,
+      'cache-control': 'private, max-age=31536000, immutable',
+      'content-length': info.size,
+    })
+    if (req.method === 'HEAD') {
+      res.end()
+      return
+    }
+    const stream = createReadStream(file)
+    stream.on('error', () => res.destroy())
+    stream.pipe(res)
+  }
+
   ctx.effect(() => {
     const disposers = [
       ctx.webServer.register({ kind: 'exact', path: `${BASE}/state`, handler: handleState }),
@@ -452,6 +487,7 @@ export function apply(ctx) {
         path: `${BASE}/wallpaper`,
         handler: handleWallpaper,
       }),
+      ctx.webServer.register({ kind: 'exact', path: `${BASE}/asset`, handler: handleAsset }),
     ]
     return () => {
       for (const dispose of disposers) dispose()

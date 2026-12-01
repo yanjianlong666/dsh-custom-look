@@ -55,17 +55,20 @@ window.__ModuleLoader__.load({
 #${LAYER_ID}{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#000}
 #${LAYER_ID} .wp-media{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform-origin:50% 50%}
 #${LAYER_ID} .wp-tint{position:absolute;inset:0;pointer-events:none}
-#${BOOT_ID}{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(120% 120% at 50% 30%, #101d3d 0%, #0b1226 55%, #060a18 100%);font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Microsoft YaHei',sans-serif;transition:opacity .5s ease}
+#${BOOT_ID}{position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:radial-gradient(140% 120% at 28% 40%, #16265c 0%, #0a1230 50%, #050a1e 100%);font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Microsoft YaHei',sans-serif;transition:opacity .55s ease}
 #${BOOT_ID}.cl-fade{opacity:0}
-.cl-boot-orb{width:88px;height:88px;border-radius:50%;background:conic-gradient(from 180deg,#4d7cfe,#22d3ee,#4d7cfe);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%);animation:clSpin 1.8s linear infinite;filter:drop-shadow(0 0 18px rgba(77,124,254,.5))}
-.cl-boot-title{margin-top:26px;font-size:26px;font-weight:650;letter-spacing:.5px;color:#eaf1ff;opacity:0;animation:clRise .7s ease .15s forwards}
-.cl-boot-sub{margin-top:10px;font-size:13px;color:rgba(214,226,255,.55);opacity:0;animation:clRise .7s ease .35s forwards}
-.cl-boot-bar{margin-top:34px;width:220px;height:3px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
-.cl-boot-bar>i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#4d7cfe,#22d3ee)}
-.cl-boot-skip{position:absolute;top:18px;right:22px;padding:6px 14px;font-size:12px;color:rgba(230,238,255,.7);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:999px;cursor:pointer;transition:all .2s}
-.cl-boot-skip:hover{color:#fff;background:rgba(255,255,255,.14)}
-@keyframes clSpin{to{transform:rotate(360deg)}}
-@keyframes clRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.cl-boot-hero{position:absolute;right:0;bottom:0;height:100%;max-width:64%;object-fit:contain;object-position:right bottom;pointer-events:none;filter:drop-shadow(0 0 42px rgba(80,140,255,.28))}
+.cl-boot-content{position:absolute;left:7vw;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;z-index:2;max-width:44%}
+.cl-boot-title{font-size:56px;font-weight:800;letter-spacing:2px;color:#fff;opacity:0;animation:clRise .7s ease .1s forwards;text-shadow:0 0 34px rgba(120,170,255,.55)}
+.cl-boot-title em{font-style:normal;background:linear-gradient(90deg,#9cc3ff,#4d7cfe);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.cl-boot-sub{margin-top:14px;font-size:14px;letter-spacing:.5em;color:rgba(200,220,255,.72);opacity:0;animation:clRise .7s ease .32s forwards}
+.cl-boot-bar{margin-top:32px;width:260px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.cl-boot-bar>i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#7aa7ff,#22d3ee)}
+.cl-boot-skip{position:absolute;top:20px;right:24px;padding:7px 16px;font-size:12px;color:rgba(220,235,255,.75);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:999px;cursor:pointer;transition:all .2s;z-index:3}
+.cl-boot-skip:hover{color:#fff;background:rgba(255,255,255,.16)}
+.cl-particle{position:absolute;border-radius:50%;background:rgba(160,200,255,.9);pointer-events:none;animation:clFloat linear infinite}
+@keyframes clRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes clFloat{0%{opacity:0;transform:translateY(0)}10%{opacity:.9}90%{opacity:.55}100%{opacity:0;transform:translateY(-62vh)}}
 .cl-field{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--dsw-alias-border, rgba(0,0,0,.08))}
 .cl-field:last-child{border-bottom:none}
 .cl-label{font-size:13px}
@@ -296,22 +299,52 @@ input.cl-toggle{position:absolute;opacity:0;width:0;height:0}
         removeBoot()
         const box = document.createElement('div')
         box.id = BOOT_ID
-        const orb = document.createElement('div')
-        orb.className = 'cl-boot-orb'
+
+        // 右侧：DeepSeek 娘立绘
+        const hero = document.createElement('img')
+        hero.className = 'cl-boot-hero'
+        hero.alt = ''
+        hero.src = `${BASE}/asset?f=boot-hero.png`
+        hero.addEventListener('error', () => {
+          hero.remove()
+        })
+        box.appendChild(hero)
+
+        // 左侧：标题 + 副标题 + 进度条
+        const content = document.createElement('div')
+        content.className = 'cl-boot-content'
         const title = document.createElement('div')
         title.className = 'cl-boot-title'
-        title.textContent = '欢迎使用 DeepSeek Harness'
+        title.appendChild(document.createTextNode('Deep'))
+        const em = document.createElement('em')
+        em.textContent = 'Seek'
+        title.appendChild(em)
         const sub = document.createElement('div')
         sub.className = 'cl-boot-sub'
-        sub.textContent = 'WELCOME'
+        sub.textContent = '欢迎回来 · WELCOME BACK'
         const bar = document.createElement('div')
         bar.className = 'cl-boot-bar'
         const fill = document.createElement('i')
         bar.appendChild(fill)
-        box.appendChild(orb)
-        box.appendChild(title)
-        box.appendChild(sub)
-        box.appendChild(bar)
+        content.appendChild(title)
+        content.appendChild(sub)
+        content.appendChild(bar)
+        box.appendChild(content)
+
+        // 漂浮粒子
+        for (let i = 0; i < 26; i++) {
+          const p = document.createElement('span')
+          p.className = 'cl-particle'
+          const size = 2 + Math.random() * 4
+          p.style.width = `${size}px`
+          p.style.height = `${size}px`
+          p.style.left = `${(Math.random() * 100).toFixed(2)}%`
+          p.style.bottom = `${(-12 - Math.random() * 20).toFixed(1)}px`
+          p.style.animationDuration = `${(4 + Math.random() * 5).toFixed(2)}s`
+          p.style.animationDelay = `${(Math.random() * 3).toFixed(2)}s`
+          box.appendChild(p)
+        }
+
         if (b.showSkip) {
           const skip = document.createElement('button')
           skip.className = 'cl-boot-skip'
