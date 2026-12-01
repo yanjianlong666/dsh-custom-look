@@ -1,0 +1,42 @@
+{
+  "name": "dsh-custom-look",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness 界面定制插件：壁纸（选择/上传/保存/持久化）+ 开机动画（启动播放、可配置开关与时长）。零核心代码改动，卸载即恢复默认。",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "wallpaper",
+    "background",
+    "boot-animation",
+    "startup",
+    "ui"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": ["slots", "theme"],
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}
